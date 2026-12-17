@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pīwakawaka's Advanced Health & Care Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Advanced Health & Wellbeing Typography: Fraunces for warm, distinguished headings & Plus Jakarta Sans for ultra-legible mobile buttons -->
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900;1,9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #f0fdfa; /* Soothing Mint/Teal Sanctuary tint */
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            overflow: hidden; 
+            user-select: none; 
+            -webkit-user-select: none; 
+            /* Prevent accidental pull-to-refresh on smartphones while allowing child scroll containers to pan freely */
+            overscroll-behavior-y: none;
+        }
+        
+        h1, h2, h3, .serif-heading {
+            font-family: 'Fraunces', serif;
+            letter-spacing: -0.015em;
+        }
+        
+        /* Advanced Wellness Cross-Pattern & Subtle Grid Background */
+        .wellness-grid {
+            background-image: 
+                radial-gradient(circle at center, rgba(13, 148, 136, 0.14) 2px, transparent 2px),
+                linear-gradient(to right, rgba(20, 184, 166, 0.07) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(20, 184, 166, 0.07) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+        }
+
+        .animate-float { animation: float 4s ease-in-out infinite; transform-origin: bottom center; }
+        @keyframes float { 0% { transform: translateY(0px) scale(1) rotate(-1deg); } 50% { transform: translateY(-12px) scale(1.02) rotate(1deg); } 100% { transform: translateY(0px) scale(1) rotate(-1deg); } }
+        
+        .animate-bounce-fast { animation: bounce-fast 0.6s infinite; }
+        @keyframes bounce-fast { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        
+        .animate-pulse-glow { animation: pulse-glow 2.5s infinite alternate; }
+        @keyframes pulse-glow { 0% { box-shadow: 0 0 15px rgba(20, 184, 166, 0.35); } 100% { box-shadow: 0 0 35px rgba(16, 185, 129, 0.65); } }
+        
+        /* Smartphone-Friendly Buttons: allow vertical panning when dragging across buttons */
+        .game-btn { 
+            box-shadow: 0 6px 0px rgba(15, 118, 110, 0.18); 
+            transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.1s cubic-bezier(0.4, 0, 0.2, 1); 
+            touch-action: pan-y;
+        }
+        .game-btn:active:not(:disabled) { transform: translateY(4px) !important; box-shadow: 0 2px 0px rgba(0,0,0,0.15) !important; }
+        .level-locked { filter: grayscale(100%) opacity(0.6); pointer-events: none; }
+        
+        .error-shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-8px, 0, 0); } 40%, 60% { transform: translate3d(8px, 0, 0); } }
+        
+        .screen-container { transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease-in-out; }
+        .slide-in-right { transform: translateX(0%); opacity: 1; pointer-events: auto; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+        
+        .particle { position: absolute; pointer-events: none; animation: pop 0.9s cubic-bezier(0.25, 1, 0.5, 1) forwards; z-index: 100; font-size: 2rem; }
+        @keyframes pop { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(var(--rot)); opacity: 0; } }
+        
+        .star-filled { filter: grayscale(0%) opacity(1) drop-shadow(0 0 6px #f59e0b); transform: scale(1.15); transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .star-empty { filter: grayscale(100%) opacity(0.4); transform: scale(0.9); transition: all 0.3s; }
+        
+        /* Robust Mobile Scroll System - Guaranteeing the 3rd option is never trapped off-screen */
+        .scroll-area { 
+            -webkit-overflow-scrolling: touch; 
+            overscroll-behavior-y: contain; 
+            touch-action: pan-y !important; 
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: 100%;
+        }
+
+        .scroll-area * {
+            touch-action: pan-y;
+        }
+
+        .scroll-area::-webkit-scrollbar { width: 10px; }
+        .scroll-area::-webkit-scrollbar-track { background: rgba(20, 184, 166, 0.1); border-radius: 10px; }
+        .scroll-area::-webkit-scrollbar-thumb { background: rgba(13, 148, 136, 0.5); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+        
+        .tts-active { box-shadow: 0 0 0 6px rgba(20, 184, 166, 0.45); border-color: #0d9488 !important; transform: scale(1.01); transition: all 0.3s ease-in-out; }
+        
+        .speech-bubble { position: relative; }
+        .speech-bubble::after { content: ''; position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); border-width: 18px 18px 0; border-style: solid; border-color: white transparent transparent transparent; display: block; width: 0; z-index: 1; }
+        .speech-bubble::before { content: ''; position: absolute; bottom: -26px; left: 50%; transform: translateX(-50%); border-width: 24px 24px 0; border-style: solid; border-color: #5eead4 transparent transparent transparent; display: block; width: 0; z-index: 0; }
+        
+        .nature-element { position: absolute; opacity: 0.45; animation: drift linear infinite; pointer-events: none; z-index: 0; font-size: 3rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.08)); }
+        @keyframes drift { from { transform: translateX(-20vw) rotate(0deg); } to { transform: translateX(120vw) rotate(360deg); } }
+        
+        .natural-sun { position: absolute; top: -10%; left: -10%; width: 320px; height: 320px; background: radial-gradient(circle, rgba(45, 212, 191, 0.2) 0%, rgba(255,255,255,0) 70%); border-radius: 50%; animation: pulse-sun 5s infinite alternate; pointer-events: none; z-index: 0; }
+        @keyframes pulse-sun { 0% { transform: scale(1); } 100% { transform: scale(1.2); } }
+        
+        #level-visual div { font-size: 4rem !important; line-height: 1 !important; }
+        @media (min-width: 640px) { #level-visual div { font-size: 6.5rem !important; } }
+    </style>
+</head>
+<body>
+
+    <!-- Wellness Grid Background with Floating Care Elements -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden wellness-grid">
+        <div class="natural-sun"></div>
+        <div class="nature-element" style="top: 14%; animation-duration: 48s; font-size: 3.8rem;">🩺</div>
+        <div class="nature-element" style="top: 36%; animation-duration: 62s; animation-delay: -20s; font-size: 3.2rem;">🩹</div>
+        <div class="nature-element" style="top: 58%; animation-duration: 52s; animation-delay: -10s; font-size: 4.5rem;">💚</div>
+        <div class="nature-element" style="top: 78%; animation-duration: 68s; animation-delay: -30s; font-size: 3.5rem;">🏥</div>
+        <div class="absolute bottom-0 w-full h-1/2 bg-gradient-to-t from-teal-100/80 to-transparent opacity-70"></div>
+    </div>
+
+    <!-- Animal SVGs -->
+    <template id="svg-piwakawaka"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><path d="M40,55 C40,40 50,30 65,30 C75,30 80,40 75,55 C70,70 50,75 40,55 Z" fill="#8B5A2B"/><path d="M60,35 C70,35 75,45 70,55 Z" fill="#4A3020"/><ellipse cx="55" cy="50" rx="15" ry="10" fill="#E6DCC8"/><path d="M75,45 L85,42 L78,50 Z" fill="#333"/><circle cx="65" cy="40" r="3" fill="#000"/><circle cx="66" cy="39" r="1" fill="#fff"/><path d="M45,55 C20,40 10,60 15,80 C30,70 45,75 55,65 Z" fill="#A08060"/><path d="M15,80 C25,85 45,85 55,75" fill="none" stroke="#fff" stroke-width="2"/><path d="M50,70 L45,85 M55,70 L55,85" stroke="#333" stroke-width="2"/></svg></template>
+    <template id="svg-kekeno"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><path d="M10,85 C30,95 70,95 80,70 C90,40 75,20 60,25 C50,28 45,45 35,55 C20,70 10,70 10,85 Z" fill="#4a4441"/><path d="M40,70 C50,85 70,80 60,65 Z" fill="#302c2a"/><circle cx="65" cy="35" r="3" fill="#000"/><circle cx="80" cy="32" r="4" fill="#1a1a1a"/><path d="M82,35 L95,40 M82,38 L93,45" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg></template>
+    <template id="svg-kiwi"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><path d="M40,75 L40,90 M35,90 L45,90 M60,75 L60,90 M55,90 L65,90" stroke="#d97736" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="55" rx="35" ry="25" fill="#5c4033"/><circle cx="25" cy="45" r="15" fill="#5c4033"/><path d="M12,50 Q5,65 2,80" stroke="#e8c39e" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="20" cy="42" r="2.5" fill="#000"/></svg></template>
+    <template id="svg-huntaway"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><path d="M30,90 L30,50 C30,30 50,30 60,35 C75,40 85,50 85,70 L85,90 Z" fill="#111111"/><path d="M60,65 C75,65 85,75 85,90 L60,90 Z" fill="#c47029"/><circle cx="55" cy="40" r="4" fill="#c47029"/><path d="M75,55 C85,55 85,65 85,70 C75,70 70,65 75,55 Z" fill="#c47029"/><path d="M35,35 C25,45 25,60 35,55 Z" fill="#111111"/><circle cx="85" cy="55" r="3" fill="#000"/><circle cx="65" cy="45" r="2.5" fill="#fff"/><circle cx="66" cy="45" r="1.5" fill="#000"/></svg></template>
+    <template id="svg-kea"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><path d="M40,80 L40,90 M55,80 L55,90" stroke="#333" stroke-width="4" stroke-linecap="round"/><path d="M20,60 L5,85 L25,75 Z" fill="#4d5e3c"/><ellipse cx="45" cy="55" rx="25" ry="30" fill="#5e6b45"/><path d="M35,45 C50,45 65,70 45,80 Z" fill="#5e6b45"/><path d="M40,55 C55,55 60,70 45,75 Z" fill="#d95e16"/><circle cx="60" cy="35" r="18" fill="#5e6b45"/><path d="M75,30 C90,30 90,50 80,55 C85,45 80,40 75,40 Z" fill="#4a4a4a"/><circle cx="65" cy="32" r="2.5" fill="#000"/><circle cx="55" cy="40" r="4" fill="#d95e16" opacity="0.6"/></svg></template>
+    <template id="svg-whio"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><ellipse cx="50" cy="60" rx="35" ry="25" fill="#5A6B7C"/><circle cx="75" cy="40" r="15" fill="#5A6B7C"/><path d="M70,55 Q80,80 40,85 Z" fill="#8B4513"/><path d="M85,35 Q98,40 88,45 Z" fill="#E6DCC8"/><circle cx="78" cy="35" r="2.5" fill="#000"/></svg></template>
+    <template id="svg-tui"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><path d="M30,80 Q50,90 65,70 Q75,40 60,30 Q40,30 30,50 Z" fill="#1A2B3C"/><circle cx="55" cy="60" r="6" fill="#FFF" filter="drop-shadow(0 2px 2px rgba(0,0,0,0.3))"/><circle cx="65" cy="35" r="2" fill="#000"/><path d="M68,32 Q85,35 68,40 Z" fill="#111"/></svg></template>
+    <template id="svg-ruru"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><ellipse cx="50" cy="65" rx="30" ry="25" fill="#5C4033"/><circle cx="50" cy="35" r="22" fill="#4A3020"/><circle cx="40" cy="35" r="8" fill="#F4C430"/><circle cx="60" cy="35" r="8" fill="#F4C430"/><circle cx="40" cy="35" r="3" fill="#000"/><circle cx="60" cy="35" r="3" fill="#000"/><path d="M45,45 L55,45 L50,55 Z" fill="#111"/></svg></template>
+    <template id="svg-takahe"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><ellipse cx="45" cy="60" rx="35" ry="30" fill="#204070"/><ellipse cx="70" cy="40" rx="15" ry="18" fill="#204070"/><path d="M80,30 Q95,45 80,55 Z" fill="#C03030"/><circle cx="75" cy="35" r="2.5" fill="#000"/><path d="M35,80 L35,95 M55,80 L55,95" stroke="#C03030" stroke-width="4"/></svg></template>
+    <template id="svg-kakapo"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><ellipse cx="50" cy="55" rx="35" ry="40" fill="#557B3E"/><circle cx="50" cy="35" r="20" fill="#759A4E"/><path d="M45,40 L55,40 L50,50 Z" fill="#B0A080"/><circle cx="42" cy="32" r="2" fill="#000"/><circle cx="58" cy="32" r="2" fill="#000"/><path d="M15,55 Q5,70 15,85" stroke="#446130" stroke-width="3" fill="none"/></svg></template>
+
+    <!-- Mobile-Optimized Top Controls -->
+    <div class="absolute top-2 sm:top-4 right-2 sm:right-4 z-[60] flex gap-1.5 sm:gap-3 pointer-events-auto items-center">
+        <button id="btn-educator" class="game-btn bg-amber-500 hover:bg-amber-400 text-white rounded-full w-11 h-11 sm:w-16 sm:h-16 flex items-center justify-center text-xl sm:text-3xl border-2 sm:border-4 border-white shadow-lg" title="Educator Notes">🎓</button>
+        <button id="btn-music" class="game-btn bg-teal-600 hover:bg-teal-500 text-white rounded-full w-11 h-11 sm:w-16 sm:h-16 flex items-center justify-center text-xl sm:text-3xl border-2 sm:border-4 border-white shadow-lg" title="Toggle Music">🎵</button>
+        <button id="btn-speed" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-full px-3 sm:px-5 h-11 sm:h-16 flex items-center justify-center gap-1 sm:gap-1.5 text-lg sm:text-2xl font-extrabold border-2 sm:border-4 border-white shadow-lg" title="Voice Speed: Storytime Slow (Tap to change)">
+            <span id="speed-icon">🐢</span>
+            <span id="speed-label" class="text-xs sm:text-base tracking-tight">Slow</span>
+        </button>
+        <button id="btn-speech" class="game-btn bg-sky-500 hover:bg-sky-400 text-white rounded-full w-11 h-11 sm:w-16 sm:h-16 flex items-center justify-center text-xl sm:text-3xl border-2 sm:border-4 border-white shadow-lg" title="Read Aloud">🔊</button>
+    </div>
+
+    <!-- MAIN HUB SCREEN -->
+    <div id="screen-hub" class="screen-container slide-in-right absolute inset-0 flex flex-col items-center pt-20 sm:pt-20 pb-4 z-20 pointer-events-none">
+        <div class="bg-white/95 p-5 sm:p-8 rounded-3xl shadow-2xl border-4 border-teal-300 mb-4 sm:mb-6 text-center max-w-3xl mx-4 z-10 shrink-0 mt-2 sm:mt-0 relative overflow-hidden pointer-events-auto">
+            <div class="absolute top-0 left-0 w-full h-2.5 bg-gradient-to-r from-teal-500 via-emerald-400 to-cyan-500"></div>
+            <div class="inline-flex items-center gap-1.5 bg-teal-50 border border-teal-200 text-teal-800 text-xs sm:text-sm font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
+                <span>🩺</span> Advanced Edition • 50 Health & Care Concepts
+            </div>
+            <h1 class="text-2xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-800 via-emerald-700 to-cyan-800 mb-2 sm:mb-3 drop-shadow-sm serif-heading">Pīwakawaka's Advanced Health & Care Journey</h1>
+            <p class="text-teal-900 text-base sm:text-2xl font-bold" id="hub-instruction">Kia ora! Put on your stethoscope, it's time to explore our amazing bodies and the Healing House!</p>
+        </div>
+        <div id="map-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 relative z-10 w-full max-w-5xl px-4 overflow-y-auto scroll-area flex-1 min-h-0 pb-36 sm:pb-16 pointer-events-auto"></div>
+    </div>
+
+    <!-- LEVEL PLAY SCREEN -->
+    <div id="screen-level" class="screen-container slide-out-right absolute inset-0 flex flex-col z-10 pt-24 sm:pt-24 pointer-events-none">
+        
+        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 z-50 flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-4 pointer-events-auto max-w-[46%] sm:max-w-[50%]">
+            <button id="btn-back" class="game-btn bg-rose-500 hover:bg-rose-400 text-white rounded-full px-3.5 py-1.5 sm:px-8 sm:py-3 font-extrabold text-sm sm:text-2xl border-2 sm:border-4 border-white whitespace-nowrap shadow-lg">⬅️ Map</button>
+            <div id="level-progress" class="bg-white/95 rounded-full px-3 sm:px-5 py-1.5 sm:py-3 flex items-center gap-1 sm:gap-2 shadow-lg border-2 border-teal-300 min-h-[34px] sm:min-h-[52px] flex-wrap"></div>
+        </div>
+
+        <!-- Scrollable Play Area: Engineered for smooth vertical touch scrolling on smartphones -->
+        <div class="relative flex-1 min-h-0 flex flex-col items-center justify-start p-3 sm:p-8 overflow-y-auto scroll-area z-10 w-full pointer-events-auto" id="level-playarea">
+            <div class="flex flex-col items-center justify-center w-full relative shrink-0 max-w-4xl mx-auto">
+                <div id="instruction-box" class="speech-bubble bg-white p-5 sm:p-10 rounded-3xl shadow-xl border-4 sm:border-8 border-teal-200 text-center w-full mb-6 sm:mb-10 transition-all duration-300 z-20 cursor-pointer" title="Tap to hear question">
+                    <p id="level-instruction" class="text-xl sm:text-4xl font-black text-slate-800 leading-snug serif-heading"></p>
+                </div>
+                <div id="level-character" class="mb-2 sm:mb-4 z-10 transform scale-90 sm:scale-125 origin-bottom filter drop-shadow-2xl"></div>
+                <div id="level-visual" class="bg-white/95 p-4 sm:p-8 rounded-full shadow-lg border-4 border-teal-100 font-black text-gray-800 text-center flex items-center justify-center min-w-[100px] min-h-[100px] sm:min-w-[120px] sm:min-h-[120px] mb-5 sm:mb-8 transition-transform duration-200 animate-pulse-glow"></div>
+            </div>
+            
+            <!-- Interactive Mobile Scroll Cue: Supports both touch-panning and tap-to-scroll -->
+            <button id="btn-scroll-cue" type="button" class="bg-teal-100/90 hover:bg-teal-200/90 text-teal-800 text-xs sm:text-sm font-extrabold uppercase tracking-wider px-4 py-1.5 rounded-full border border-teal-300 mb-2.5 flex items-center gap-1.5 shrink-0 shadow-sm cursor-pointer" title="Tap or swipe to scroll down to all 3 choices">
+                <span>↕️</span> Swipe or tap here to see all 3 choices
+            </button>
+
+            <div id="level-options" class="flex flex-col w-full max-w-3xl gap-3.5 sm:gap-5 shrink-0 px-1 sm:px-2"></div>
+            
+            <!-- Generous bottom spacer so smartphone users can scroll the 3rd option comfortably into the middle of the screen -->
+            <div class="w-full h-[45svh] shrink-0 pointer-events-none"></div>
+        </div>
+        
+        <div id="loading-overlay" class="absolute inset-0 bg-teal-950/80 backdrop-blur-md z-[55] hidden flex-col items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-auto">
+            <div class="text-7xl animate-bounce mb-6">🩺</div>
+            <h3 class="text-3xl sm:text-4xl font-black text-teal-50 bg-teal-800/90 px-8 sm:px-10 py-4 rounded-full shadow-2xl border-4 border-teal-400 serif-heading">Checking Up...</h3>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div id="modal-success" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-8 sm:p-12 rounded-3xl shadow-2xl border-8 border-emerald-400 text-center max-w-md mx-4 transform transition-transform scale-90" id="success-box">
+            <div class="text-8xl mb-6 animate-bounce">💚</div>
+            <h2 class="text-4xl font-black text-emerald-700 mb-4 serif-heading" id="success-title">Ka pai! Super caring!</h2>
+            <p class="text-2xl font-bold text-slate-700 mb-8" id="success-msg">Health Concept Learned! Level Complete!</p>
+            <button id="btn-next" class="game-btn bg-teal-600 hover:bg-teal-500 text-white font-black text-2xl sm:text-3xl py-4 sm:py-5 px-8 sm:px-10 rounded-full border-4 border-white w-full shadow-lg">Next Discovery!</button>
+        </div>
+    </div>
+
+    <!-- FINALE MODAL -->
+    <div id="modal-finale" class="absolute inset-0 bg-slate-900/80 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-8 sm:p-12 rounded-3xl shadow-2xl border-8 border-teal-500 text-center max-w-lg mx-4 transform transition-transform scale-90 relative overflow-hidden" id="finale-box">
+            <div class="absolute inset-0 wellness-grid opacity-30 pointer-events-none"></div>
+            <div class="text-8xl sm:text-9xl mb-6 animate-bounce relative z-10">🩺💚👑</div>
+            <h2 class="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-700 to-emerald-600 mb-4 relative z-10 serif-heading">Tino Pai Rawa Atu!</h2>
+            <p class="text-xl sm:text-2xl font-bold text-slate-700 mb-8 relative z-10">You completed the Advanced Health & Care Journey! You are a caring, brave Health Helper!</p>
+            <button id="btn-restart" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-black text-2xl sm:text-3xl py-4 sm:py-5 px-8 sm:px-10 rounded-full border-4 border-white w-full shadow-xl relative z-10">Start New Journey</button>
+        </div>
+    </div>
+
+    <!-- EDUCATOR MODAL -->
+    <div id="modal-educator" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center z-[80] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-6 sm:p-10 rounded-3xl shadow-2xl border-8 border-teal-500 max-w-3xl mx-4 transform transition-transform scale-90 max-h-[90vh] overflow-y-auto scroll-area" id="educator-box">
+            <h2 class="text-3xl sm:text-4xl font-black text-teal-800 mb-6 text-center serif-heading">Educator Notes: Health Services, Care & Pedagogy</h2>
+            <div class="text-slate-800 space-y-5 mb-8 text-base sm:text-xl font-medium">
+                <p>This application integrates <strong>50 Advanced Health Services, Medicine, and Wellbeing Concepts</strong> designed to introduce 4-to-6-year-olds to caring for their bodies and minds without any fear or anxiety.</p>
+                <p>By framing doctors as friendly helpers and hospitals as safe "Healing Houses," it utilizes <strong>Cognitive Load Theory (CLT)</strong> to make human biology, hygiene, emotional regulation, and public health joyful and empowering:</p>
+                <ul class="list-disc pl-6 sm:pl-8 space-y-3 font-bold">
+                    <li><strong>Advanced Typography & Calming Palette:</strong> Uses <em>Fraunces</em> editorial serif headings paired with high-legibility <em>Plus Jakarta Sans</em> body copy and a soothing Healing Teal & Emerald palette.</li>
+                    <li><strong>Smartphone Scroll Accessibility:</strong> Engineered with unrestricted vertical touch-panning (<code>touch-action: pan-y</code>) and a generous bottom scroll buffer so long multiple-choice options are always reachable on small screens for experiential learning.</li>
+                    <li><strong>Managing Intrinsic Load via Metaphor:</strong> Complex health topics (e.g., immune systems, vaccines, X-rays, emotional regulation, and body autonomy) are translated into empowering metaphors (brave knights, practice games, bone cameras, feelings weather, and being the boss of your body machine).</li>
+                    <li><strong>Modality Effect & Storytime Pacing:</strong> The Text-to-Speech (TTS) channel speaks at a gentle, child-friendly pace with natural breathing pauses between sentences, plus a top-bar speed toggle (<strong>🐢 Slow</strong>, <strong>🐌 Extra Slow</strong>, <strong>🐇 Normal</strong>).</li>
+                </ul>
+            </div>
+            <button id="btn-close-educator" class="game-btn bg-teal-600 hover:bg-teal-500 text-white font-black text-2xl py-4 px-8 rounded-full border-4 border-white w-full text-center shadow-lg">Knowledge Absorbed!</button>
+        </div>
+    </div>
+
+    <script>
+        const GameState = { unlockedLevel: 1, currentLevelObj: null, currentScreen: 'hub', currentQuestionIndex: 0, isTransitioning: false };
+
+        // Child-centric Speech Pacing controller (defaults to Storytime Slow for 4-to-6-year-olds)
+        const SpeechPacing = {
+            modes: [
+                { rate: 0.76, pauseMs: 420, label: 'Slow', icon: '🐢', title: 'Voice Speed: Storytime Slow (Best for 4-6 yrs)' },
+                { rate: 0.68, pauseMs: 520, label: 'Extra Slow', icon: '🐌', title: 'Voice Speed: Extra Gentle' },
+                { rate: 0.86, pauseMs: 300, label: 'Normal', icon: '🐇', title: 'Voice Speed: Relaxed Normal' }
+            ],
+            currentIndex: 0,
+            get current() { return this.modes[this.currentIndex]; },
+            cycle() {
+                this.currentIndex = (this.currentIndex + 1) % this.modes.length;
+                return this.current;
+            }
+        };
+
+        const SoundManager = {
+            isMusicPlaying: false, initialized: false, bgMusic: null, bgParts: [], uiSynth: null, fxSynth: null, errorSynth: null,
+            init() {
+                if(this.initialized) return;
+                
+                this.uiSynth = new Tone.Synth({ oscillator: { type: "sine" }, envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 }}).toDestination();
+                this.uiSynth.volume.value = -12;
+                
+                this.fxSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "triangle" }, envelope: { attack: 0.05, decay: 0.3, sustain: 0.2, release: 1 }}).toDestination();
+                this.fxSynth.volume.value = -10;
+                
+                this.errorSynth = new Tone.MembraneSynth({ pitchDecay: 0.05, octaves: 2, oscillator: { type: "sine" }, envelope: { attack: 0.01, decay: 0.3, sustain: 0, release: 0.2 }}).toDestination();
+                this.errorSynth.volume.value = -8;
+                
+                this.bgMusic = new Tone.Synth({ oscillator: { type: "triangle" }, envelope: { attack: 0.2, decay: 0.3, sustain: 0.2, release: 1 }}).toDestination();
+                this.bgMusic.volume.value = -25;
+                
+                const melodies = [
+                    [{"time": "0:0:0", "note": "C4", "dur": "4n"}, {"time": "0:1:0", "note": "G4", "dur": "4n"}, {"time": "0:2:0", "note": "E4", "dur": "2n"}],
+                    [{"time": "0:0:0", "note": "D4", "dur": "4n"}, {"time": "0:1:0", "note": "A4", "dur": "4n"}, {"time": "0:2:0", "note": "F4", "dur": "2n"}],
+                ];
+
+                this.bgParts = melodies.map(mel => {
+                    const part = new Tone.Part((time, value) => {
+                        this.bgMusic.triggerAttackRelease(value.note, value.dur, time);
+                    }, mel);
+                    part.loop = true; part.loopEnd = "1m"; return part;
+                });
+
+                Tone.Transport.loop = true; Tone.Transport.loopEnd = "8m";
+                this.bgParts[0].start("0m").stop("4m");
+                this.bgParts[1].start("4m").stop("8m");
+                Tone.Transport.bpm.value = 92; 
+                this.initialized = true;
+            },
+            playClick() { if(this.isMusicPlaying && Tone.context && Tone.context.state === 'running') this.uiSynth.triggerAttackRelease("A5", "32n"); },
+            playSuccess() { 
+                if(this.isMusicPlaying && Tone.context && Tone.context.state === 'running') {
+                    const now = Tone.now();
+                    this.fxSynth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "8n", now);
+                } 
+            },
+            playError() { if(this.isMusicPlaying && Tone.context && Tone.context.state === 'running') this.errorSynth.triggerAttackRelease("C2", "8n"); },
+            async toggleMusic() {
+                if(!this.initialized) { await Tone.start(); this.init(); }
+                const btn = document.getElementById('btn-music');
+                if (this.isMusicPlaying) { Tone.Transport.pause(); btn.classList.replace('bg-teal-700', 'bg-teal-600'); this.isMusicPlaying = false; } 
+                else { Tone.Transport.start(); btn.classList.replace('bg-teal-600', 'bg-teal-700'); this.isMusicPlaying = true; }
+            }
+        };
+
+        let currentVoice = null;
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices.length) return;
+            
+            const preferredNames = ['Google UK', 'Google US', 'Samantha', 'Hazel', 'Catherine', 'Gordon', 'Daniel', 'Karen', 'Moira'];
+            currentVoice = voices.find(v => v.lang.toLowerCase().startsWith('en') && preferredNames.some(name => v.name.includes(name)));
+            
+            if (!currentVoice) {
+                currentVoice = voices.find(v => {
+                    const normalizedLang = v.lang.replace('_', '-').toLowerCase();
+                    return ['en-gb', 'en-us', 'en-nz', 'en-au'].includes(normalizedLang);
+                });
+            }
+            if (!currentVoice) currentVoice = voices.find(v => v.lang.toLowerCase().startsWith('en'));
+        }
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        // 50 Health Services and Care Concepts across 10 Progressive Levels
+        const levelsData = [
+            { id: 1, title: "1. The Seed: Basics 1", icon: "🏥", subject: "The Amazing Machine & Helpers", characterId: "svg-piwakawaka", questions: [
+                { instruction: "What is your body?", visualHTML: `<div class="text-8xl">🤸</div>`, options: ["It is an amazing, wonderful machine that lets you run, play, and hug!", "It is a quiet wooden statue", "It is a pile of sleepy rocks"], correctAnswer: "It is an amazing, wonderful machine that lets you run, play, and hug!", successMsg: "Ka pai! Your body is an amazing, wonderful machine." },
+                { instruction: "What does it mean to be healthy?", visualHTML: `<div class="text-8xl">🌟</div>`, options: ["It means your body machine has lots of energy and feels completely comfortable", "It means your shoes are tied too tight", "It means hiding under a blanket all day"], correctAnswer: "It means your body machine has lots of energy and feels completely comfortable", successMsg: "Yes! Being healthy means having energy and feeling comfortable." },
+                { instruction: "Who helps us when our machine feels wobbly?", visualHTML: `<div class="text-8xl">👩‍⚕️</div>`, options: ["Friendly helpers like Doctors and Nurses", "A noisy pirate ship", "A grumpy garden gnome"], correctAnswer: "Friendly helpers like Doctors and Nurses", successMsg: "Awesome! Doctors and Nurses are our friendly helpers." },
+                { instruction: "What is a Hospital?", visualHTML: `<div class="text-8xl">🏥</div>`, options: ["A giant, safe Healing House where the helpers have all their best tools", "A spooky cave in the mountains", "A factory that makes balloons"], correctAnswer: "A giant, safe Healing House where the helpers have all their best tools", successMsg: "Great! A hospital is a safe, caring Healing House." },
+                { instruction: "Why do we visit the doctor when we are not sick?", visualHTML: `<div class="text-8xl">📋</div>`, options: ["For a Check-Up! Just to make sure our engine is running perfectly", "To buy a loaf of bread", "Because we forgot our hat"], correctAnswer: "For a Check-Up! Just to make sure our engine is running perfectly", successMsg: "Perfect! Check-ups keep our body engine running smoothly." }
+            ]},
+            { id: 2, title: "2. The Seed: Basics 2", icon: "🩺", subject: "Tools, Rest & Fuel", characterId: "svg-kekeno", questions: [
+                { instruction: "Why does the doctor wear a tube with a shiny circle?", visualHTML: `<div class="text-8xl">🩺</div>`, options: ["To listen to the beautiful, thumping drum of your heart", "To talk to fishes underwater", "To blow giant soap bubbles"], correctAnswer: "To listen to the beautiful, thumping drum of your heart", successMsg: "Ka pai! The stethoscope listens to the drum of your heart." },
+                { instruction: "What is a thermometer?", visualHTML: `<div class="text-8xl">🌡️</div>`, options: ["A tiny magic stick that checks if your body is feeling too hot or too cold", "A spoon for stirring soup", "A paintbrush for coloring clouds"], correctAnswer: "A tiny magic stick that checks if your body is feeling too hot or too cold", successMsg: "Yes! A thermometer checks our body temperature." },
+                { instruction: "What is the best medicine in the world?", visualHTML: `<div class="text-8xl">😴</div>`, options: ["A long, cozy sleep, because your body fixes itself while you dream!", "Staying awake watching cartoons all night", "Jumping on one foot for an hour"], correctAnswer: "A long, cozy sleep, because your body fixes itself while you dream!", successMsg: "Awesome! Cozy sleep is the magic fixer for your body." },
+                { instruction: "Why do we eat healthy food?", visualHTML: `<div class="text-8xl">🍎</div>`, options: ["Because fresh food gives our machine the zooming energy it needs", "Because plates look lonely when empty", "To make our tummy feel heavy like a rock"], correctAnswer: "Because fresh food gives our machine the zooming energy it needs", successMsg: "Great! Healthy food fuels us up with zooming energy." },
+                { instruction: "What is the best drink for your machine?", visualHTML: `<div class="text-8xl">💧</div>`, options: ["Fresh, clear water to keep all your moving parts happy", "Fizzy purple paint", "Warm mud from a puddle"], correctAnswer: "Fresh, clear water to keep all your moving parts happy", successMsg: "Perfect! Fresh water keeps our whole body happy." }
+            ]},
+            { id: 3, title: "3. Sprout: Logic 1", icon: "🩹", subject: "Scratches, Plasters & Soap", characterId: "svg-kiwi", questions: [
+                { instruction: "What happens when you scrape your knee?", visualHTML: `<div class="text-8xl">🦵</div>`, options: ["Your skin gets a little scratch, but it knows exactly how to fix it!", "Your knee turns into a marshmallow", "Your leg forgets how to walk forever"], correctAnswer: "Your skin gets a little scratch, but it knows exactly how to fix it!", successMsg: "Ka pai! Your clever skin knows just how to heal itself." },
+                { instruction: "Why do we put a plaster on a scratch?", visualHTML: `<div class="text-8xl">🩹</div>`, options: ["To give it a safe, clean hug while it heals", "To hide a secret treasure map", "Because plasters make us run faster"], correctAnswer: "To give it a safe, clean hug while it heals", successMsg: "Yes! A plaster gives a scratch a safe, clean hug." },
+                { instruction: "What is the hard bump that grows over the scratch?", visualHTML: `<div class="text-8xl">🛡️</div>`, options: ["A magic, dry shield your body builds to keep the dirt out", "A tiny pebble from the garden", "A chocolate chip"], correctAnswer: "A magic, dry shield your body builds to keep the dirt out", successMsg: "Awesome! A scab is your body's magic shield." },
+                { instruction: "Why do we sneeze or cough?", visualHTML: `<div class="text-8xl">🤧</div>`, options: ["Because tiny, invisible bugs called germs sneaked inside, and we want to blow them out!", "Because our nose is trying to sing a song", "To blow the clouds across the sky"], correctAnswer: "Because tiny, invisible bugs called germs sneaked inside, and we want to blow them out!", successMsg: "Great! Sneezing and coughing blow those sneaky germs out." },
+                { instruction: "How do we defeat the invisible bugs?", visualHTML: `<div class="text-8xl">🧼</div>`, options: ["We wash our hands with soap, which makes the bugs slide right down the drain", "We yell at our hands very loudly", "We put mittens on over the dirt"], correctAnswer: "We wash our hands with soap, which makes the bugs slide right down the drain", successMsg: "Perfect! Soap and water slide the germs right down the drain." }
+            ]},
+            { id: 4, title: "4. Sprout: Logic 2", icon: "🛡️", subject: "Brave Knights & Strong Bones", characterId: "svg-huntaway", questions: [
+                { instruction: "What is inside you fighting the germs?", visualHTML: `<div class="text-8xl">⚔️</div>`, options: ["Millions of tiny, brave knights in your blood that chase the bugs away", "Tiny sleepy kittens", "Little paper airplanes"], correctAnswer: "Millions of tiny, brave knights in your blood that chase the bugs away", successMsg: "Ka pai! Your immune system is full of brave knights." },
+                { instruction: "What is a vaccine?", visualHTML: `<div class="text-8xl">🎯</div>`, options: ["It is a safe practice game that teaches your brave knights exactly how to win before the real bugs arrive!", "A ticket to the movie theater", "A magic spell that turns you invisible"], correctAnswer: "It is a safe practice game that teaches your brave knights exactly how to win before the real bugs arrive!", successMsg: "Yes! Vaccines are a safe practice game for your brave knights." },
+                { instruction: "What is medicine?", visualHTML: `<div class="text-8xl">🥄</div>`, options: ["A special helper potion the doctor gives you to make your brave knights even stronger", "Ordinary apple juice", "Water from a garden hose"], correctAnswer: "A special helper potion the doctor gives you to make your brave knights even stronger", successMsg: "Awesome! Medicine is a special helper potion." },
+                { instruction: "What keeps you standing up tall?", visualHTML: `<div class="text-8xl">🦴</div>`, options: ["Your hard, strong bones!", "A bunch of helium balloons", "Wooden sticks in your pockets"], correctAnswer: "Your hard, strong bones!", successMsg: "Great! Your strong bones are your inner frame." },
+                { instruction: "How does the doctor see your bones?", visualHTML: `<div class="text-8xl">📸</div>`, options: ["They take a magic picture called an X-Ray that looks right through your skin", "They peek through a magnifying glass", "They guess by tapping your shoes"], correctAnswer: "They take a magic picture called an X-Ray that looks right through your skin", successMsg: "Perfect! An X-Ray is a special bone camera." }
+            ]},
+            { id: 5, title: "5. Sprout: Logic 3", icon: "🦷", subject: "Casts, Teeth & Windows", characterId: "svg-kea", questions: [
+                { instruction: "If a bone gets a crack, how do we fix it?", visualHTML: `<div class="text-8xl">🤕</div>`, options: ["The doctor wraps it in a hard plaster cast, like a strong hug, until it sticks back together", "We put sticky tape on our shirt", "We rub it with a banana"], correctAnswer: "The doctor wraps it in a hard plaster cast, like a strong hug, until it sticks back together", successMsg: "Ka pai! A cast gives the bone a strong, steady hug while it heals." },
+                { instruction: "Why do we need teeth?", visualHTML: `<div class="text-8xl">🦷</div>`, options: ["To mash our food up so our tummy can digest it easily", "Only to whistle loud tunes", "To bite into rocks"], correctAnswer: "To mash our food up so our tummy can digest it easily", successMsg: "Yes! Teeth are our awesome food mashers." },
+                { instruction: "Who checks our food mashers?", visualHTML: `<div class="text-8xl">🪥</div>`, options: ["A friendly Dentist who counts our teeth and makes sure they are shiny", "A firefighter with a big hose", "A librarian with lots of books"], correctAnswer: "A friendly Dentist who counts our teeth and makes sure they are shiny", successMsg: "Awesome! The Dentist helps keep our teeth shiny and strong." },
+                { instruction: "Why do we brush our teeth?", visualHTML: `<div class="text-8xl">✨</div>`, options: ["To sweep away the tiny food bugs before they go to sleep in our mouth!", "To paint our teeth blue", "To make our toothbrush dizzy"], correctAnswer: "To sweep away the tiny food bugs before they go to sleep in our mouth!", successMsg: "Great! Brushing sweeps away all the tiny food bugs." },
+                { instruction: "What are your eyes?", visualHTML: `<div class="text-8xl">👀</div>`, options: ["The beautiful windows that let the light into your brain", "Two shiny marbles for playing games", "Flashlights that glow in the dark"], correctAnswer: "The beautiful windows that let the light into your brain", successMsg: "Perfect! Your eyes are the wonderful windows to your brain." }
+            ]},
+            { id: 6, title: "6. Sprout: Logic 4", icon: "👓", subject: "Senses, Muscles & First Aid", characterId: "svg-whio", questions: [
+                { instruction: "What if the windows are a little blurry?", visualHTML: `<div class="text-8xl">👓</div>`, options: ["We wear cool glasses to make the world look perfectly sharp again", "We walk around with our eyes shut", "We squint at the floor all day"], correctAnswer: "We wear cool glasses to make the world look perfectly sharp again", successMsg: "Ka pai! Glasses are awesome window helpers." },
+                { instruction: "How do we hear the birds?", visualHTML: `<div class="text-8xl">👂</div>`, options: ["Our ears act like little cups that catch the invisible sound waves", "We catch the birds in a net", "We listen with our elbows"], correctAnswer: "Our ears act like little cups that catch the invisible sound waves", successMsg: "Yes! Our ears are clever sound catchers." },
+                { instruction: "What makes you jump so high?", visualHTML: `<div class="text-8xl">💪</div>`, options: ["The stretchy ropes in your legs called muscles", "Springs hidden inside your socks", "The wind blowing under your shoes"], correctAnswer: "The stretchy ropes in your legs called muscles", successMsg: "Awesome! Muscles are the stretchy ropes that help us move and jump." },
+                { instruction: "Why do we stretch before we run?", visualHTML: `<div class="text-8xl">🧘</div>`, options: ["To wake up the ropes so they are warm and ready to play", "To see if we can touch the clouds", "To make ourselves taller than a tree"], correctAnswer: "To wake up the ropes so they are warm and ready to play", successMsg: "Great! Stretching wakes up our muscles safely." },
+                { instruction: "What is a First Aid Kit?", visualHTML: `<div class="text-8xl">🧰</div>`, options: ["A special box we keep at home filled with plasters and bandages, just in case!", "A box of LEGO bricks", "A lunchbox full of sandwiches"], correctAnswer: "A special box we keep at home filled with plasters and bandages, just in case!", successMsg: "Perfect! A First Aid Kit keeps helpful supplies ready at home." }
+            ]},
+            { id: 7, title: "7. Stem: Advanced 1", icon: "🧠", subject: "The Brain & Feelings Weather", characterId: "svg-tui", questions: [
+                { instruction: "Who is in charge of your whole body?", visualHTML: `<div class="text-8xl">🧠</div>`, options: ["Your amazing brain, which lives safely inside your hard skull", "Your left big toe", "Your funny belly button"], correctAnswer: "Your amazing brain, which lives safely inside your hard skull", successMsg: "Ka pai! Your brain is the brilliant Boss Computer." },
+                { instruction: "Does your brain have weather?", visualHTML: `<div class="text-8xl">🌦️</div>`, options: ["Yes! Sometimes it feels sunny and happy, and sometimes it feels stormy and mad", "No, it is always snowing inside your head", "Only when you forget your umbrella"], correctAnswer: "Yes! Sometimes it feels sunny and happy, and sometimes it feels stormy and mad", successMsg: "Yes! Everyone has changing feelings weather inside." },
+                { instruction: "Is it okay to feel sad and cry?", visualHTML: `<div class="text-8xl">🌧️</div>`, options: ["Yes! Crying is just the rain washing the storm away. It is very healthy", "No, you must never let a tear fall", "Only if you drop your ice cream"], correctAnswer: "Yes! Crying is just the rain washing the storm away. It is very healthy", successMsg: "Awesome! Tears are healthy rain that washes the storm away." },
+                { instruction: "What do you do when your heart feels stormy?", visualHTML: `<div class="text-8xl">🗣️</div>`, options: ["You use your brave voice to tell a grown-up, which makes the storm shrink", "You hide in a cupboard and stay silent", "You throw your toys across the room"], correctAnswer: "You use your brave voice to tell a grown-up, which makes the storm shrink", successMsg: "Great! Talking it out with a grown-up shrinks the storm." },
+                { instruction: "Who helps us if the storm won't go away?", visualHTML: `<div class="text-8xl">🌈</div>`, options: ["A special talking-doctor who helps us find our sunshine again", "A television repair person", "A circus juggler"], correctAnswer: "A special talking-doctor who helps us find our sunshine again", successMsg: "Perfect! A Therapist is a friendly Feelings Detective." }
+            ]},
+            { id: 8, title: "8. Stem: Advanced 2", icon: "🚑", subject: "Calming Breath & Fast Helpers", characterId: "svg-ruru", questions: [
+                { instruction: "What is the best trick for a stormy feeling?", visualHTML: `<div class="text-8xl">🌬️</div>`, options: ["Taking a giant, deep breath in, and blowing it out super slowly", "Holding your breath until you turn purple", "Running in circles screaming"], correctAnswer: "Taking a giant, deep breath in, and blowing it out super slowly", successMsg: "Ka pai! The Magic Breath calms our whole body down." },
+                { instruction: "Who comes if we need a doctor super fast?", visualHTML: `<div class="text-8xl">🚑</div>`, options: ["Brave Paramedics in a loud, zooming ambulance!", "A slow turtle on a skateboard", "An ice cream truck playing music"], correctAnswer: "Brave Paramedics in a loud, zooming ambulance!", successMsg: "Yes! Paramedics are the zooming helpers who arrive super fast." },
+                { instruction: "What is inside the ambulance?", visualHTML: `<div class="text-8xl">🚨</div>`, options: ["It is like a mini-hospital on wheels, full of tools to help you instantly", "A swimming pool and a slide", "Stacks of old newspapers"], correctAnswer: "It is like a mini-hospital on wheels, full of tools to help you instantly", successMsg: "Awesome! An ambulance is a mini-hospital on wheels." },
+                { instruction: "How do people move if their legs are resting?", visualHTML: `<div class="text-8xl">🦽</div>`, options: ["They use a super-cool wheelchair that rolls them wherever they want to go", "They float like a cloud", "They wait until winter"], correctAnswer: "They use a super-cool wheelchair that rolls them wherever they want to go", successMsg: "Great! Wheelchairs are super-cool rolling legs." },
+                { instruction: "If someone's sound-catchers are tired, how do they hear?", visualHTML: `<div class="text-8xl">🦻</div>`, options: ["They wear a tiny magic microphone in their ear to make the world louder", "They put seashells on their head", "They wear giant paper hats"], correctAnswer: "They wear a tiny magic microphone in their ear to make the world louder", successMsg: "Perfect! Hearing aids are wonderful ear helpers." }
+            ]},
+            { id: 9, title: "9. Stem: Advanced 3", icon: "🧪", subject: "Community Care & Body Boss", characterId: "svg-takahe", questions: [
+                { instruction: "Where do we get the doctor's medicine?", visualHTML: `<div class="text-8xl">🏪</div>`, options: ["At a special shop called a Pharmacy, where the Pharmacist mixes the perfect potion", "At the hardware store with the hammers", "Underneath a mushroom in the forest"], correctAnswer: "At a special shop called a Pharmacy, where the Pharmacist mixes the perfect potion", successMsg: "Ka pai! The Pharmacist prepares our medicine at the Pharmacy." },
+                { instruction: "What is Public Health?", visualHTML: `<div class="text-8xl">🚰</div>`, options: ["It is making rules to keep the whole town healthy, like making sure our drinking water is super clean", "Only letting one person drink water", "Painting all the houses green"], correctAnswer: "It is making rules to keep the whole town healthy, like making sure our drinking water is super clean", successMsg: "Yes! Public Health keeps the whole community safe and well." },
+                { instruction: "Who looks after the grandmas and grandpas?", visualHTML: `<div class="text-8xl">👵</div>`, options: ["We all do! Checking on our older neighbors keeps their hearts happy", "Nobody, they have to do everything alone", "Only the birds in the trees"], correctAnswer: "We all do! Checking on our older neighbors keeps their hearts happy", successMsg: "Awesome! Caring for our elders keeps the whole community happy." },
+                { instruction: "How do doctors get new medicines?", visualHTML: `<div class="text-8xl">🔬</div>`, options: ["Smart scientists in labs study nature to invent brand new helper potions", "They wish upon a falling star", "They dig for them at the beach"], correctAnswer: "Smart scientists in labs study nature to invent brand new helper potions", successMsg: "Great! Scientists work in labs to discover new medicines." },
+                { instruction: "Who is the boss of your amazing body machine?", visualHTML: `<div class="text-8xl">👑</div>`, options: ["You are! You always get to say who gives you a hug or a high-five", "A stranger at the park", "Whoever is tallest in the room"], correctAnswer: "You are! You always get to say who gives you a hug or a high-five", successMsg: "Perfect! You are the boss of your own body machine." }
+            ]},
+            { id: 10, title: "10. Bloom: Caring Helper", icon: "💚", subject: "Empathy & The Healer", characterId: "svg-kakapo", questions: [
+                { instruction: "If you were a doctor, what would you carry in your bag?", visualHTML: `<div class="text-8xl">🩺</div>`, options: ["A shiny stethoscope and a box of dinosaur plasters!", "A bag of wet leaves and mud", "A noisy alarm clock"], correctAnswer: "A shiny stethoscope and a box of dinosaur plasters!", successMsg: "Ka pai! Every great helper loves a stethoscope and fun plasters." },
+                { instruction: "If your friend falls off the swing and cries, what do you do?", visualHTML: `<div class="text-8xl">🤝</div>`, options: ["I get a grown-up and I hold my friend's hand so they aren't scared", "I laugh and keep swinging high", "I run away and hide"], correctAnswer: "I get a grown-up and I hold my friend's hand so they aren't scared", successMsg: "Yes! Getting a grown-up and comforting your friend is so kind." },
+                { instruction: "Should we be afraid to go to the Healing House (Hospital)?", visualHTML: `<div class="text-8xl">🏥</div>`, options: ["Never! It is a safe place filled with people who want to help us smile", "Yes, because it is dark and scary", "Yes, nobody is friendly there"], correctAnswer: "Never! It is a safe place filled with people who want to help us smile", successMsg: "Awesome! The Hospital is a safe, welcoming Healing House." },
+                { instruction: "What is the most important rule of Health Care?", visualHTML: `<div class="text-8xl">💖</div>`, options: ["Listen to your body, treat it with love, and always help others when they are hurt", "Never tell anyone when you feel sick", "Eat only candy for breakfast"], correctAnswer: "Listen to your body, treat it with love, and always help others when they are hurt", successMsg: "Great! That is the beautiful Golden Rule of Health Care." },
+                { instruction: "Who has the power to keep themselves healthy and make their friends feel better?", visualHTML: `<div class="text-8xl">🌟</div>`, options: ["I do! Because I am a caring helper", "Only a robot from outer space", "Nobody at all"], correctAnswer: "I do! Because I am a caring helper", successMsg: "Perfect! You are a brave, kind, and caring Health Helper!" }
+            ]}
+        ];
+
+        function sanitizeForSpeech(text) {
+            if (!text) return "";
+            let safeText = text;
+            
+            // Translate Te Reo Māori phrases for English TTS engines while preserving native
+            // English lexical words so the synthesizer reads naturally without artificial pauses.
+            const dictionary = {
+                "Kia ora": "Hello", 
+                "Pīwakawaka": "Fantail bird", 
+                "Ka pai": "Good job", 
+                "Tino Pai Rawa Atu": "Excellent", 
+                "Kekeno": "New Zealand fur seal"
+            };
+            
+            for (const [key, value] of Object.entries(dictionary)) {
+                const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                safeText = safeText.replace(
+                    new RegExp(`(^|[^a-zA-ZāēīōūĀĒĪŌŪ])(${escapedKey})(?=[^a-zA-ZāēīōūĀĒĪŌŪ]|$)`, "gi"),
+                    `$1${value}`
+                );
+            }
+
+            // Normalize parenthetical clarifications e.g. "Healing House (Hospital)" -> "Healing House, the Hospital,"
+            // so TTS engines never read literal parenthesis tokens or drop question prosody.
+            safeText = safeText.replace(/\s*\(([^)]+)\)/g, ", $1,");
+
+            // Normalize compound metaphor hyphens into natural space-separated words for smooth prosody
+            safeText = safeText.replace(/\b(talking-doctor|sound-catchers|mini-hospital|super-cool)\b/gi, (match) => match.replace('-', ' '));
+
+            // Normalize em-dashes and en-dashes to a natural comma pause
+            safeText = safeText.replace(/\s*[—–]\s*/g, ", ");
+
+            // Strip decorative single quotes wrapping words or phrases while preserving contractions
+            safeText = safeText.replace(/(^|[^a-zA-Z])'([^']+)'(?=[^a-zA-Z]|$)/g, "$1$2");
+
+            return safeText.trim();
+        }
+
+        let activeUtterance = null;
+        let speechTimeout = null;
+        let speechFallbackTimer = null;
+        let currentSpeechSession = 0;
+
+        function clearAllTtsHighlights() {
+            document.querySelectorAll('.tts-active').forEach(el => el.classList.remove('tts-active'));
+        }
+
+        function stopSpeech() {
+            currentSpeechSession++;
+            if (speechTimeout) {
+                clearTimeout(speechTimeout);
+                speechTimeout = null;
+            }
+            if (speechFallbackTimer) {
+                clearTimeout(speechFallbackTimer);
+                speechFallbackTimer = null;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            clearAllTtsHighlights();
+            activeUtterance = null;
+        }
+
+        function speak(text, onEndCallback = null, highlightEl = null) {
+            if (!('speechSynthesis' in window)) {
+                if (typeof onEndCallback === 'function') setTimeout(onEndCallback, 1200);
+                return;
+            }
+
+            stopSpeech();
+            const sessionId = currentSpeechSession;
+
+            speechTimeout = setTimeout(() => {
+                if (sessionId !== currentSpeechSession) return;
+                if (!currentVoice) loadVoices();
+
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+
+                const cleanText = sanitizeForSpeech(text);
+                const rawChunks = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleanText];
+                const chunks = rawChunks.map(c => c.trim()).filter(Boolean);
+
+                const pacing = SpeechPacing.current;
+                let callbackFired = false;
+                const targetBox = highlightEl || (GameState.currentScreen === 'level' ? document.getElementById('instruction-box') : null);
+
+                const finishAll = () => {
+                    if (sessionId !== currentSpeechSession) return;
+                    if (speechFallbackTimer) {
+                        clearTimeout(speechFallbackTimer);
+                        speechFallbackTimer = null;
+                    }
+                    clearAllTtsHighlights();
+                    activeUtterance = null;
+                    if (!callbackFired && typeof onEndCallback === 'function') {
+                        callbackFired = true;
+                        onEndCallback();
+                    }
+                };
+
+                if (typeof onEndCallback === 'function') {
+                    const wordCount = cleanText.split(/\s+/).length;
+                    const msPerWord = Math.round(520 / pacing.rate);
+                    const totalPauseMs = Math.max(0, chunks.length - 1) * pacing.pauseMs;
+                    const estimatedDurationMs = Math.max(2600, wordCount * msPerWord + totalPauseMs + 1000);
+                    speechFallbackTimer = setTimeout(finishAll, estimatedDurationMs);
+                }
+
+                let chunkIndex = 0;
+                const speakNextChunk = () => {
+                    if (sessionId !== currentSpeechSession) return;
+                    if (chunkIndex >= chunks.length) {
+                        finishAll();
+                        return;
+                    }
+
+                    const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+                    activeUtterance = utterance;
+                    if (currentVoice) utterance.voice = currentVoice;
+
+                    utterance.rate = pacing.rate;
+                    utterance.pitch = 1.04;
+
+                    if (targetBox && chunkIndex === 0) {
+                        utterance.onstart = () => {
+                            if (sessionId === currentSpeechSession) targetBox.classList.add('tts-active');
+                        };
+                    }
+
+                    utterance.onend = () => {
+                        if (sessionId !== currentSpeechSession) return;
+                        chunkIndex++;
+                        if (chunkIndex < chunks.length) {
+                            speechTimeout = setTimeout(speakNextChunk, pacing.pauseMs);
+                        } else {
+                            finishAll();
+                        }
+                    };
+
+                    utterance.onerror = () => {
+                        if (sessionId !== currentSpeechSession) return;
+                        finishAll();
+                    };
+
+                    window.speechSynthesis.speak(utterance);
+                };
+
+                speakNextChunk();
+            }, 45);
+        }
+
+        function burstWellnessConfetti(x, y) {
+            const symbols = ['💚', '🩺', '🩹', '✨', '🌟', '🍎', '💧'];
+            for (let i = 0; i < 25; i++) {
+                let particle = document.createElement('div');
+                particle.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.className = 'particle text-4xl drop-shadow-md';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 80 + Math.random() * 160;
+                particle.style.setProperty('--tx', `calc(-50% + ${Math.cos(angle) * velocity}px)`);
+                particle.style.setProperty('--ty', `calc(-50% + ${Math.sin(angle) * velocity}px)`);
+                particle.style.setProperty('--rot', `${Math.random() * 360}deg`);
+                
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 900);
+            }
+        }
+
+        function renderHub() {
+            const container = document.getElementById('map-nodes');
+            container.innerHTML = '';
+            levelsData.forEach((level) => {
+                const isLocked = level.id > GameState.unlockedLevel;
+                const btn = document.createElement('button');
+                btn.className = `game-btn p-5 sm:p-7 rounded-3xl border-4 border-white text-left flex items-center gap-4 sm:gap-6 w-full ${isLocked ? 'bg-slate-200 level-locked text-slate-400' : 'bg-white hover:bg-teal-50 shadow-lg'}`;
+                btn.innerHTML = `<div class="text-5xl sm:text-6xl drop-shadow-md">${isLocked ? '🔒' : level.icon}</div><div class="flex-1 min-w-0"><div class="font-black text-xl sm:text-3xl text-slate-800 truncate serif-heading">${level.title}</div><div class="text-sm sm:text-lg font-extrabold uppercase tracking-wider mt-1 ${isLocked ? 'text-slate-400' : 'text-teal-700'}">${isLocked ? 'Locked' : level.subject}</div></div>`;
+                if (!isLocked) btn.onclick = () => loadLevel(level);
+                container.appendChild(btn);
+            });
+        }
+
+        function loadLevel(level, isNextQuestion = false) {
+            GameState.currentLevelObj = level;
+            GameState.currentScreen = 'level';
+            GameState.isTransitioning = false;
+            
+            const loader = document.getElementById('loading-overlay');
+            if (loader) {
+                loader.classList.add('opacity-0', 'hidden');
+                loader.classList.remove('pointer-events-auto');
+            }
+            
+            if (!isNextQuestion) {
+                GameState.currentQuestionIndex = 0;
+                document.getElementById('screen-hub').classList.replace('slide-in-right', 'slide-out-left');
+                document.getElementById('screen-level').classList.replace('slide-out-right', 'slide-in-right');
+            }
+            
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            
+            const progressContainer = document.getElementById('level-progress');
+            progressContainer.innerHTML = '';
+            for (let i = 0; i < level.questions.length; i++) {
+                const star = document.createElement('span');
+                star.innerText = '⭐';
+                star.className = `text-lg sm:text-2xl drop-shadow-sm ${i <= GameState.currentQuestionIndex ? 'star-filled text-amber-400' : 'star-empty text-slate-300'}`;
+                progressContainer.appendChild(star);
+            }
+            
+            document.getElementById('level-instruction').innerText = currentQ.instruction;
+            document.getElementById('level-visual').innerHTML = currentQ.visualHTML;
+            document.getElementById('level-character').innerHTML = document.getElementById(level.characterId).innerHTML;
+            document.getElementById('level-character').className = 'animate-float';
+
+            const optionsContainer = document.getElementById('level-options');
+            optionsContainer.innerHTML = '';
+            
+            const colors = [
+                'bg-teal-50 border-teal-300 text-teal-950', 
+                'bg-emerald-50 border-emerald-300 text-emerald-950', 
+                'bg-amber-50 border-amber-300 text-amber-950'
+            ];
+            currentQ.options.forEach((opt, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-stretch gap-2 sm:gap-3 w-full';
+
+                const btn = document.createElement('button');
+                btn.className = `option-answer-btn game-btn ${colors[idx % colors.length]} hover:brightness-95 font-extrabold text-lg sm:text-3xl py-4 px-5 sm:py-6 sm:px-8 rounded-3xl border-4 flex-1 h-auto min-h-[82px] sm:min-h-[92px] whitespace-normal break-words leading-snug flex items-center justify-center shadow-lg relative overflow-hidden text-center`;
+                btn.innerHTML = `<span class="relative z-10">${opt}</span>`;
+                btn.onclick = () => checkAnswer(opt, level, btn);
+
+                const ttsOptionBtn = document.createElement('button');
+                ttsOptionBtn.type = 'button';
+                ttsOptionBtn.className = 'option-tts-btn game-btn bg-sky-100 hover:bg-sky-200 border-sky-300 text-sky-900 rounded-3xl border-4 px-3.5 sm:px-5 flex items-center justify-center text-2xl sm:text-3xl shadow-lg shrink-0';
+                ttsOptionBtn.title = 'Listen to this answer';
+                ttsOptionBtn.setAttribute('aria-label', 'Listen to option: ' + opt);
+                ttsOptionBtn.innerText = '🔊';
+                ttsOptionBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    if (GameState.isTransitioning) return;
+                    speak(opt, null, btn);
+                };
+
+                row.appendChild(btn);
+                row.appendChild(ttsOptionBtn);
+                optionsContainer.appendChild(row);
+            });
+            
+            document.getElementById('level-playarea').scrollTop = 0;
+
+            // Automatically read the question aloud when the question loads
+            speak(currentQ.instruction, null, document.getElementById('instruction-box'));
+        }
+
+        function checkAnswer(selected, level, btnElement) {
+            if (GameState.isTransitioning) return;
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            const allBtns = document.getElementById('level-options').querySelectorAll('.option-answer-btn');
+            const allTtsBtns = document.getElementById('level-options').querySelectorAll('.option-tts-btn');
+            
+            if (selected === currentQ.correctAnswer) {
+                GameState.isTransitioning = true;
+                SoundManager.playSuccess();
+                allBtns.forEach(b => b.disabled = true);
+                allTtsBtns.forEach(b => b.disabled = true);
+                
+                btnElement.className = "option-answer-btn game-btn bg-emerald-600 border-emerald-700 text-white font-extrabold text-lg sm:text-3xl py-4 px-5 sm:py-6 sm:px-8 rounded-3xl border-4 flex-1 scale-[1.02] sm:scale-[1.03] h-auto min-h-[82px] sm:min-h-[92px] whitespace-normal break-words leading-snug flex items-center justify-center z-10 transition-transform duration-300 shadow-2xl text-center";
+                
+                const rect = btnElement.getBoundingClientRect();
+                burstWellnessConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                
+                document.getElementById('level-character').classList.replace('animate-float', 'animate-bounce-fast');
+
+                // Wait for the success message speech to complete before transitioning or opening modals
+                speak(currentQ.successMsg, () => {
+                    if (GameState.currentScreen !== 'level') {
+                        GameState.isTransitioning = false;
+                        return;
+                    }
+
+                    if (GameState.currentQuestionIndex < level.questions.length - 1) {
+                        const loader = document.getElementById('loading-overlay');
+                        loader.classList.remove('hidden');
+                        loader.classList.add('pointer-events-auto');
+                        setTimeout(() => loader.classList.remove('opacity-0'), 10);
+                        
+                        setTimeout(() => {
+                            if (GameState.currentScreen !== 'level') {
+                                GameState.isTransitioning = false;
+                                loader.classList.add('opacity-0', 'hidden');
+                                loader.classList.remove('pointer-events-auto');
+                                return;
+                            }
+                            GameState.currentQuestionIndex++; 
+                            loadLevel(level, true);
+                        }, 900); 
+                    } else {
+                        GameState.isTransitioning = false;
+                        if (level.id === 10) { 
+                            const modal = document.getElementById('modal-finale');
+                            modal.classList.remove('hidden'); 
+                            document.getElementById('finale-box').classList.remove('scale-90');
+                            speak("Tino Pai Rawa Atu! You are a caring, brave Health Helper!");
+                        } else {
+                            const modal = document.getElementById('modal-success');
+                            modal.classList.remove('hidden'); 
+                            document.getElementById('success-box').classList.remove('scale-90');
+                            speak("Ka pai! Super caring!");
+                            if (GameState.unlockedLevel === level.id) GameState.unlockedLevel++;
+                        }
+                    }
+                }, btnElement);
+            } else {
+                SoundManager.playError();
+                
+                const originalClass = btnElement.className;
+                btnElement.className = "option-answer-btn game-btn bg-rose-500 border-rose-600 text-white font-extrabold text-lg sm:text-3xl py-4 px-5 sm:py-6 sm:px-8 rounded-3xl border-4 flex-1 h-auto min-h-[82px] sm:min-h-[92px] whitespace-normal break-words leading-snug flex items-center justify-center shadow-lg text-center";
+                
+                setTimeout(() => btnElement.className = originalClass, 600);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float');
+                void charEl.offsetWidth; 
+                charEl.classList.add('error-shake');
+                setTimeout(() => { charEl.classList.remove('error-shake'); charEl.classList.add('animate-float'); }, 400);
+
+                speak("Not quite! Listen to your body clues and try again. " + currentQ.instruction, null, document.getElementById('instruction-box'));
+            }
+        }
+
+        window.onload = () => {
+            document.getElementById('btn-back')?.addEventListener('click', () => {
+                GameState.currentScreen = 'hub';
+                GameState.isTransitioning = false;
+                const loader = document.getElementById('loading-overlay');
+                if (loader) {
+                    loader.classList.add('opacity-0', 'hidden');
+                    loader.classList.remove('pointer-events-auto');
+                }
+                document.getElementById('screen-level').classList.replace('slide-in-right', 'slide-out-right');
+                document.getElementById('screen-hub').classList.replace('slide-out-left', 'slide-in-right');
+                stopSpeech();
+                renderHub();
+            });
+            
+            document.getElementById('btn-next')?.addEventListener('click', () => {
+                stopSpeech();
+                document.getElementById('success-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-success').classList.add('hidden'), 200);
+                document.getElementById('btn-back').click();
+            });
+
+            document.getElementById('btn-restart')?.addEventListener('click', () => {
+                stopSpeech();
+                document.getElementById('finale-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-finale').classList.add('hidden'), 200);
+                GameState.unlockedLevel = 1;
+                document.getElementById('btn-back').click();
+            });
+            
+            document.getElementById('btn-speech')?.addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'hub') speak(document.getElementById('hub-instruction').innerText);
+                else if (GameState.currentScreen === 'level') speak(GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction, null, document.getElementById('instruction-box'));
+            });
+
+            document.getElementById('btn-speed')?.addEventListener('click', () => {
+                const mode = SpeechPacing.cycle();
+                document.getElementById('speed-icon').innerText = mode.icon;
+                document.getElementById('speed-label').innerText = mode.label;
+                document.getElementById('btn-speed').title = mode.title;
+
+                if (GameState.isTransitioning) return;
+                // Immediately preview the new speed on the current screen's active prompt
+                if (GameState.currentScreen === 'hub') {
+                    speak(document.getElementById('hub-instruction').innerText);
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    speak(GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction, null, document.getElementById('instruction-box'));
+                }
+            });
+
+            document.getElementById('instruction-box')?.addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    speak(GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction, null, document.getElementById('instruction-box'));
+                }
+            });
+
+            document.getElementById('btn-scroll-cue')?.addEventListener('click', () => {
+                const playArea = document.getElementById('level-playarea');
+                const optionsEl = document.getElementById('level-options');
+                if (playArea && optionsEl) {
+                    playArea.scrollTo({ top: optionsEl.offsetTop - 24, behavior: 'smooth' });
+                }
+            });
+            
+            document.getElementById('btn-educator')?.addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                stopSpeech();
+                document.getElementById('modal-educator').classList.remove('hidden');
+                setTimeout(() => document.getElementById('educator-box').classList.remove('scale-90'), 10);
+            });
+            
+            document.getElementById('btn-close-educator')?.addEventListener('click', () => {
+                stopSpeech();
+                document.getElementById('educator-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-educator').classList.add('hidden'), 200);
+            });
+            
+            document.getElementById('btn-music')?.addEventListener('click', () => SoundManager.toggleMusic());
+            document.body.addEventListener('click', (e) => {
+                const btn = e.target.closest('.game-btn');
+                if (btn && btn.id !== 'btn-music' && btn.id !== 'btn-speech' && btn.id !== 'btn-speed') {
+                    SoundManager.playClick();
+                }
+            });
+            
+            renderHub();
+        };
+    </script>
+</body>
+</html>
